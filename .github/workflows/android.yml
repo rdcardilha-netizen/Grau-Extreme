@@ -1,0 +1,41 @@
+
+name: Build EXTREME GRAU Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -o EXTREME_GRAU_v0_2_pronto_GitHub.zip -d .
+          test -f EXTREME_GRAU/project.godot
+          test -f EXTREME_GRAU/export_presets.cfg
+
+      - name: Import project
+        run: |
+          godot --headless --editor --path EXTREME_GRAU --quit
+
+      - name: Export APK
+        run: |
+          mkdir -p build
+          godot --headless --path EXTREME_GRAU --export-debug "Android" build/EXTREME_GRAU-debug.apk
+          test -s build/EXTREME_GRAU-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EXTREME-GRAU-Android-APK
+          path: build/EXTREME_GRAU-debug.apk
+          if-no-files-found: error
+          retention-days: 14
